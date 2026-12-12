@@ -2,12 +2,14 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
-const API_URL = "http://localhost:5000/api/auth";
-const JOBS_API_URL = "http://localhost:5000/api/jobs";
-const APPLICATIONS_API_URL = "http://localhost:5000/api/applications";
-const SKILL_PROFILE_API_URL = "http://localhost:5000/api/skill-profile";
-const CHALLENGES_API_URL = "http://localhost:5000/api/challenges";
-const CANDIDATE_PROFILE_API_URL = "http://localhost:5000/api/candidate-profile";
+
+const API_URL = "https://jobconnect-kobw.onrender.com/api/auth";
+const JOBS_API_URL = "https://jobconnect-kobw.onrender.com/api/jobs";
+const APPLICATIONS_API_URL = "https://jobconnect-kobw.onrender.com/api/applications";
+const SKILL_PROFILE_API_URL = "https://jobconnect-kobw.onrender.com/api/skill-profile";
+const CHALLENGES_API_URL = "https://jobconnect-kobw.onrender.com/api/challenges";
+const CANDIDATE_PROFILE_API_URL = "https://jobconnect-kobw.onrender.com/api/candidate-profile";
+
 
 const initialJobs = [
   {
@@ -352,9 +354,13 @@ const handleAuth = async (e) => {
 
     try {
       const userId = currentUser.id || currentUser._id;
-      const response = await fetch(`${SKILL_PROFILE_API_URL}/${userId}`);
-      const data = await response.json();
+      const response = await fetch(`${SKILL_PROFILE_API_URL}/${userId}`, {
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  },
+});
 
+const data = await response.json();
       if (!response.ok) {
         throw new Error(data.message || "Unable to load your skill profile.");
       }
@@ -544,15 +550,18 @@ const handleAuth = async (e) => {
       });
 
       const userId = currentUser.id || currentUser._id;
-      const response = await fetch(
-        `${SKILL_PROFILE_API_URL}/roadmap/${userId}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ learningRoadmap: newRoadmap }),
-        }
-      );
 
+const response = await fetch(
+  `${SKILL_PROFILE_API_URL}/roadmap/${userId}`,
+  {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+    body: JSON.stringify({ learningRoadmap: newRoadmap }),
+  }
+);
       const data = await response.json();
 
       if (!response.ok) {
@@ -569,30 +578,35 @@ const handleAuth = async (e) => {
   };
 
   // Update roadmap progress
-  const handleRoadmapProgress = async (roadmapId, completed) => {
-    try {
-      const userId = currentUser.id || currentUser._id;
-      const response = await fetch(
-        `${SKILL_PROFILE_API_URL}/roadmap/${userId}/${roadmapId}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ completed }),
-        }
-      );
 
-      const data = await response.json();
+const handleRoadmapProgress = async (roadmapId, completed) => {
+  try {
+    const userId = currentUser.id || currentUser._id;
 
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to update learning progress.");
+    const response = await fetch(
+      `${SKILL_PROFILE_API_URL}/roadmap/${userId}/${roadmapId}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({ completed }),
       }
+    );
 
-      setLearningRoadmap(data.learningRoadmap || []);
-    } catch (error) {
-      alert(error.message);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to update learning progress.");
     }
-  };
 
+    setLearningRoadmap(data.learningRoadmap || []);
+
+  } catch (error) {
+    alert(error.message);
+  }
+};
   // Apply for job
   const handleApplicationSubmit = async (e) => {
     e.preventDefault();
@@ -620,17 +634,19 @@ const handleAuth = async (e) => {
 
     try {
       const response = await fetch(`${APPLICATIONS_API_URL}/apply`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(applicationData),
-      });
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  },
+  body: JSON.stringify(applicationData),
+});
 
-      const data = await response.json();
+const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Application failed.");
-      }
-
+if (!response.ok) {
+  throw new Error(data.message || "Application failed.");
+}
       alert(data.message || "Application submitted successfully!");
       setShowApplicationForm(false);
       setSelectedJob(null);
@@ -647,11 +663,15 @@ const handleAuth = async (e) => {
 
     try {
       const response = await fetch(
-        `${APPLICATIONS_API_URL}/my-applications?email=${encodeURIComponent(
-          currentUser.email
-        )}`
-      );
-
+  `${APPLICATIONS_API_URL}/my-applications?email=${encodeURIComponent(
+    currentUser.email
+  )}`,
+  {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+  }
+);
       const data = await response.json();
 
       if (!response.ok) {
@@ -668,9 +688,13 @@ const handleAuth = async (e) => {
   // Admin applications
   const handleAllApplications = async () => {
     try {
-      const response = await fetch(`${APPLICATIONS_API_URL}/all`);
-      const data = await response.json();
+      const response = await fetch(`${APPLICATIONS_API_URL}/all`, {
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("token")}`,
+  },
+});
 
+const data = await response.json();
       if (!response.ok) {
         throw new Error(data.message || "Failed to fetch applications.");
       }
@@ -1055,6 +1079,7 @@ const handleAuth = async (e) => {
     }
   };
 
+  
   // Open Candidate Profile
   const handleOpenCandidateProfile = async () => {
     if (!currentUser) {
@@ -1069,6 +1094,10 @@ const handleAuth = async (e) => {
     try {
       const userId = currentUser._id || currentUser.id;
 
+      if (!userId) {
+        throw new Error("User ID not found. Please log in again.");
+      }
+
       const response = await fetch(
         `${CANDIDATE_PROFILE_API_URL}/${userId}`
       );
@@ -1076,7 +1105,7 @@ const handleAuth = async (e) => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to load profile");
+        throw new Error(data.message || "Failed to load profile.");
       }
 
       setCandidateProfile({
@@ -1085,7 +1114,7 @@ const handleAuth = async (e) => {
         fullName: data.fullName || currentUser.fullName || "",
         skills: Array.isArray(data.skills)
           ? data.skills.join(", ")
-          : "",
+          : data.skills || "",
       });
     } catch (error) {
       setCandidateProfileMessage(error.message);
@@ -1098,13 +1127,28 @@ const handleAuth = async (e) => {
   const handleSaveCandidateProfile = async (e) => {
     e.preventDefault();
 
-    if (!currentUser) return;
+    if (!currentUser) {
+      setCandidateProfileMessage("Please log in first.");
+      return;
+    }
 
     setCandidateProfileLoading(true);
     setCandidateProfileMessage("");
 
     try {
       const userId = currentUser._id || currentUser.id;
+
+      if (!userId) {
+        throw new Error("User ID not found. Please log in again.");
+      }
+
+      const profileData = {
+        ...candidateProfile,
+        skills: candidateProfile.skills
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter(Boolean),
+      };
 
       const response = await fetch(
         `${CANDIDATE_PROFILE_API_URL}/${userId}`,
@@ -1113,23 +1157,31 @@ const handleAuth = async (e) => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            ...candidateProfile,
-            skills: candidateProfile.skills
-              .split(",")
-              .map((skill) => skill.trim())
-              .filter(Boolean),
-          }),
+          body: JSON.stringify(profileData),
         }
       );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Failed to save profile");
+        throw new Error(data.message || "Failed to save profile.");
       }
 
-      setCandidateProfileMessage("Profile saved successfully!");
+      const savedProfile = data.profile || data;
+
+      setCandidateProfile({
+        ...emptyCandidateProfile,
+        ...savedProfile,
+        fullName:
+          savedProfile.fullName || currentUser.fullName || "",
+        skills: Array.isArray(savedProfile.skills)
+          ? savedProfile.skills.join(", ")
+          : "",
+      });
+
+      setCandidateProfileMessage(
+        data.message || "Profile saved successfully!"
+      );
     } catch (error) {
       setCandidateProfileMessage(error.message);
     } finally {
@@ -1137,54 +1189,62 @@ const handleAuth = async (e) => {
     }
   };
 
-// Upload Candidate Resume
-const handleUploadResume = async () => {
-  if (!currentUser || !resumeFile) {
-    setCandidateProfileMessage("Please select a PDF resume first.");
-    return;
-  }
-
-  if (resumeFile.type !== "application/pdf") {
-    setCandidateProfileMessage("Only PDF files are allowed.");
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append("resume", resumeFile);
-
-  setCandidateProfileLoading(true);
-  setCandidateProfileMessage("");
-
-  try {
-    const userId = currentUser._id || currentUser.id;
-
-    const response = await fetch(
-      `${CANDIDATE_PROFILE_API_URL}/${userId}/resume`,
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Resume upload failed");
+  // Upload Candidate Resume
+  const handleUploadResume = async () => {
+    if (!currentUser || !resumeFile) {
+      setCandidateProfileMessage("Please select a PDF resume first.");
+      return;
     }
 
-    setCandidateProfile((prev) => ({
-      ...prev,
-      resume: data.resume,
-    }));
+    if (resumeFile.type !== "application/pdf") {
+      setCandidateProfileMessage("Only PDF files are allowed.");
+      return;
+    }
 
-    setResumeFile(null);
-    setCandidateProfileMessage("Resume uploaded successfully!");
-  } catch (error) {
-    setCandidateProfileMessage(error.message);
-  } finally {
-    setCandidateProfileLoading(false);
-  }
-};
+    const formData = new FormData();
+    formData.append("resume", resumeFile);
+
+    setCandidateProfileLoading(true);
+    setCandidateProfileMessage("");
+
+    try {
+      const userId = currentUser._id || currentUser.id;
+
+      if (!userId) {
+        throw new Error("User ID not found. Please log in again.");
+      }
+
+      const response = await fetch(
+        `${CANDIDATE_PROFILE_API_URL}/${userId}/resume`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Resume upload failed.");
+      }
+
+      setCandidateProfile((previous) => ({
+        ...previous,
+        resume: data.resume || data.profile?.resume || "",
+      }));
+
+      setResumeFile(null);
+
+      setCandidateProfileMessage(
+        data.message || "Resume uploaded successfully!"
+      );
+    } catch (error) {
+      setCandidateProfileMessage(error.message);
+    } finally {
+      setCandidateProfileLoading(false);
+    }
+  };
+
 
   // Logout
   const handleLogout = () => {
